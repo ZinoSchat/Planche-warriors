@@ -1261,7 +1261,13 @@ function loop(now){
     if (fps < 40 && ratio > 1){ ratio = Math.max(1, ratio - .5); renderer.setPixelRatio(ratio); resize(); } }
 }
 requestAnimationFrame(loop);
-if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(()=>{});
+if ('serviceWorker' in navigator && location.protocol !== 'file:'){
+  // staat er een nieuwe versie klaar, dan herlaadt de app zichzelf één keer zolang je nog niet speelt
+  const hadController = !!navigator.serviceWorker.controller;
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController && !reloaded && !started){ reloaded = true; location.reload(); } });
+  navigator.serviceWorker.register('sw.js', {updateViaCache:'none'}).then(r => r.update()).catch(()=>{});
+}
 </script>
 </body>
 </html>
