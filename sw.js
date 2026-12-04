@@ -1,6 +1,6 @@
 // Planche Warriors: alles staat in de cache, zodat de app zonder internet werkt.
 // Bij een nieuwe versie: het versienummer ophogen.
-const CACHE = 'planche-warriors-v8';
+const CACHE = 'planche-warriors-v9';
 const FILES = [
   './', './index.html', './manifest.webmanifest',
   './vendor/three.module.js',
@@ -14,9 +14,14 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
-// eerst uit de cache, anders van het netwerk (en dan bewaren)
+// de pagina zelf: eerst online kijken naar een nieuwe versie, zonder internet de bewaarde versie
+// de rest: eerst uit de cache, anders van het netwerk (en dan bewaren)
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
+  if (e.request.mode === 'navigate'){
+    e.respondWith(fetch(e.request).then(res => { const copy = res.clone(); caches.open(CACHE).then(c => c.put('./index.html', copy)); return res; }).catch(() => caches.match('./index.html')));
+    return;
+  }
   e.respondWith(caches.match(e.request, {ignoreSearch: true}).then(hit => hit || fetch(e.request).then(res => {
     if (res.ok && new URL(e.request.url).origin === location.origin){ const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
     return res;
