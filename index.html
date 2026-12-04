@@ -908,16 +908,17 @@ function renderSetup(){
 <div class="who"><label for="name${i}" style="position:absolute;width:1px;height:1px;overflow:hidden">Player ${i+1} name</label><input id="name${i}" data-i="${i}" value="${p.name.replace(/"/g,'&quot;')}" placeholder="Warrior ${i+1}" autocomplete="off">
 <button class="chip" data-i="${i}" aria-expanded="${openP===i}">${p.kg ? p.kg+' KG' : 'NO BAND'} · ${p.lvl} <i>▾</i></button></div>
 <button class="icon mic" data-i="${i}" aria-label="Speak player ${i+1} name">${MIC}</button>
-${players.length > 1 ? `<button class="xdel del" data-i="${i}" aria-label="Remove player ${i+1}">${X}</button>` : ''}</div>
+${players.length > 1 || p.name || p.photo ? `<button class="xdel del" data-i="${i}" aria-label="${players.length > 1 ? 'Remove' : 'Reset'} player ${i+1}">${X}</button>` : ''}</div>
 <div class="edit"><div class="seg kgs" role="group" aria-label="Band">${KGS.map(k=>`<button data-i="${i}" data-kg="${k}" aria-pressed="${p.kg===k}">${k ? k+' kg' : 'none'}</button>`).join('')}</div>
 <div class="seg lv lvls" role="group" aria-label="Difficulty">${Object.keys(LEVELS).map(l=>`<button data-i="${i}" data-lvl="${l}" aria-pressed="${p.lvl===l}">${l.toLowerCase()}</button>`).join('')}</div></div></div>`).join('');
   document.querySelectorAll('.chip').forEach(el => el.addEventListener('click', () => { const i=+el.dataset.i; openP = openP===i ? -1 : i; sfx.tick(); renderSetup(); }));
-  document.querySelectorAll('#plist input').forEach(el => el.addEventListener('input', () => { players[+el.dataset.i].name = el.value; saveState(); }));
+  document.querySelectorAll('#plist input').forEach(el => { el.addEventListener('input', () => { players[+el.dataset.i].name = el.value; saveState(); }); el.addEventListener('change', () => { if (players.length === 1) renderSetup(); }); });
   document.querySelectorAll('.kgs button').forEach(el => el.addEventListener('click', () => { players[+el.dataset.i].kg = +el.dataset.kg; sfx.tick(); renderSetup(); }));
   document.querySelectorAll('.lvls button').forEach(el => el.addEventListener('click', () => { players[+el.dataset.i].lvl = el.dataset.lvl; sfx.tick(); renderSetup(); }));
   document.querySelectorAll('.del').forEach(el => el.addEventListener('click', () => {
-    if (!el.classList.contains('sure')){ el.classList.add('sure'); el.textContent = 'Remove?'; sfx.tick(); setTimeout(() => { if (el.isConnected){ el.classList.remove('sure'); el.innerHTML = X; } }, 3000); return; }
-    players.splice(+el.dataset.i,1); openP=-1; renderSetup(); }));
+    if (!el.classList.contains('sure')){ el.classList.add('sure'); el.textContent = players.length > 1 ? 'Remove?' : 'Reset?'; sfx.tick(); setTimeout(() => { if (el.isConnected){ el.classList.remove('sure'); el.innerHTML = X; } }, 3000); return; }
+    if (players.length > 1) players.splice(+el.dataset.i,1); else players[0] = {name:'', kg:players[0].kg, lvl:players[0].lvl};
+    openP=-1; renderSetup(); }));
   document.querySelectorAll('.mic').forEach(el => el.addEventListener('click', () => listen(+el.dataset.i, el)));
   document.querySelectorAll('.ava').forEach(el => el.addEventListener('click', () => openCam(+el.dataset.i)));
   saveState();
@@ -946,7 +947,7 @@ function listen(i, btn){
       if (done) return; done = true;
       document.removeEventListener('pointerdown', tapStop, true);
       btn.classList.remove('live');
-      if (heard){ players[i].name = heard; input.value = heard; saveState(); sfx.tick(); $('hint').textContent = heard + ' is ready'; }
+      if (heard){ players[i].name = heard; input.value = heard; saveState(); sfx.tick(); if (players.length === 1) renderSetup(); $('hint').textContent = heard + ' is ready'; }
       else $('hint').textContent = '';
     };
     r.onresult = e => { let t = ''; for (const res of e.results) t += res[0].transcript; heard = t.trim().replace(/[.!?]$/,''); input.value = heard; };
