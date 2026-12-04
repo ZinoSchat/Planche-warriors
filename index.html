@@ -656,7 +656,11 @@ function musicStop(fade = 1.2){
   setTimeout(() => m.bus.disconnect(), (fade + .5)*1000);
 }
 // browsers spelen pas geluid na een tik: de eerste tik op het startscherm start de muziek
-addEventListener('pointerdown', () => { if (!started && soundOn && $('setup').style.display !== 'none') musicStart(); }, {capture:true});
+// iOS laat geluid pas toe na een echte tik (loslaten telt, aanraken niet)
+const unlock = () => { if (!started && soundOn && $('setup').style.display !== 'none') musicStart(); else audio(); };
+['touchend','pointerup','click','keydown'].forEach(ev => addEventListener(ev, unlock, {capture:true, passive:true}));
+// laat het geluid ook spelen als de stil-schakelaar van de iPhone aan staat
+try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch(e){}
 
 // oude naam blijft werken
 function thud(gain=1){ gain >= .9 ? sfx.land() : gain >= .4 ? sfx.land() : sfx.tick(); }
