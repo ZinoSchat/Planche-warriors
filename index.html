@@ -111,6 +111,35 @@ button{font-family:inherit;cursor:pointer}
 .step output{font-weight:800;font-size:24px;min-width:32px;text-align:center}
 </style>
 <style>
+/* --- rustiger setup --- */
+.wc{border-radius:16px;padding:10px 12px;display:flex;flex-direction:column;gap:10px;transition:background .2s}
+.wc .top{display:flex;align-items:center;gap:12px}
+.wc .ava{width:56px;height:56px;border-width:2px}
+.wc .who{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.wc .who input{height:30px;border:none;background:transparent;padding:0;color:var(--text);font:800 22px Onest,system-ui,sans-serif;outline:none}
+.wc .who input::placeholder{color:var(--muted);font-weight:500;font-size:18px}
+.chip{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;border:none;background:rgba(232,67,47,.16);color:#FF8B76;font-size:12px;font-weight:700;letter-spacing:1.5px}
+.chip i{font-style:normal;transition:transform .2s}
+.wc.open .chip i{transform:rotate(180deg)}
+.wc .mic{width:40px;height:40px;border:none;background:transparent;color:var(--muted)}
+.wc .mic.live{background:var(--red);color:#0A0D12}
+.wc .edit{display:none;flex-direction:column;gap:8px}
+.wc.open .edit{display:flex}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{flex:1;height:38px;border:none;background:transparent;color:var(--muted);font-size:13px;font-weight:700;letter-spacing:.5px}
+.seg button+button{border-left:1px solid rgba(243,238,230,.08)}
+.seg button[aria-pressed="true"]{background:var(--red);color:#0A0D12}
+.seg.lv button{text-transform:uppercase;letter-spacing:2px;font-size:11px}
+.seg.lv button[aria-pressed="true"]{background:rgba(243,238,230,.92)}
+.rm{align-self:center;border:none;background:none;color:var(--muted);font-size:13px;text-decoration:underline;text-underline-offset:3px;padding:4px}
+.opts{display:flex;gap:8px}
+.opt{flex:1;height:48px;border-radius:12px;border:1px solid var(--line);background:rgba(10,13,18,.55);color:var(--muted);font-size:13px;font-weight:700;letter-spacing:1px;display:flex;align-items:center;justify-content:center;gap:6px}
+.opt[aria-checked="true"]{color:var(--text);border-color:rgba(232,67,47,.7);background:rgba(232,67,47,.14)}
+.opt.turns{justify-content:space-between;padding:0 4px;color:var(--text)}
+.opt.turns button{width:36px;height:36px;border:none;background:none;color:var(--text);font-size:20px}
+.opt.turns output{font-weight:800;font-size:16px}
+</style>
+<style>
 .ng{margin:0;font-weight:800;font-size:44px;line-height:1;letter-spacing:1px;text-transform:uppercase;text-align:center;color:#FFF4EC;
 text-shadow:0 0 10px rgba(255,120,90,.55),0 0 26px rgba(232,67,47,.6),0 0 60px rgba(232,67,47,.35);animation:ngGlow 2.6s ease-in-out infinite}
 @keyframes ngGlow{50%{text-shadow:0 0 14px rgba(255,140,110,.8),0 0 38px rgba(232,67,47,.85),0 0 90px rgba(232,67,47,.5)}}
@@ -129,17 +158,11 @@ text-shadow:0 0 10px rgba(255,120,90,.55),0 0 26px rgba(232,67,47,.6),0 0 60px r
 <input type="file" id="cam" accept="image/*" capture="user" style="display:none">
 <button class="add" id="addPlayer">+ Add player</button>
 </div>
-<div class="set glass">
-<div class="srow"><div><b>Battle</b><small id="battleTxt">optional: the other player calls made or missed</small></div>
-<button class="sw" id="judgeSw" role="switch" aria-checked="false" aria-label="Battle"><span></span></button></div>
-<div style="height:1px;background:rgba(243,238,230,.1)"></div>
-<div class="srow"><div><b>Sound</b><small>16-bit sound effects</small></div>
-<button class="sw" id="soundSw" role="switch" aria-checked="true" aria-label="Sound"><span></span></button></div>
-<div style="height:1px;background:rgba(243,238,230,.1)"></div>
-<div class="srow"><b>Turns each</b>
-<div class="step"><button id="rMinus" aria-label="Fewer turns">−</button><output id="rounds">15</output><button id="rPlus" aria-label="More turns">+</button></div></div>
-</div>
-</div>
+<div class="opts">
+<button class="opt" id="judgeSw" role="switch" aria-checked="false">⚔ BATTLE</button>
+<button class="opt" id="soundSw" role="switch" aria-checked="true">♪ SOUND</button>
+<div class="opt turns"><button id="rMinus" aria-label="Fewer turns">−</button><span><output id="rounds">15</output> <small style="font-weight:600;color:var(--muted)">TURNS</small></span><button id="rPlus" aria-label="More turns">+</button></div>
+</div><span id="battleTxt" hidden></span></div>
 
 <section id="game" aria-live="polite" style="display:none;flex:1;min-height:0;flex-direction:column;gap:8px">
 <style>
@@ -178,7 +201,7 @@ text-shadow:0 0 10px rgba(255,120,90,.55),0 0 26px rgba(232,67,47,.6),0 0 60px r
 .miss{height:58px;border-radius:14px;border:1px solid rgba(243,238,230,.4);background:var(--glass);color:var(--text);font-weight:800;font-size:17px;letter-spacing:2px}
 .hint{text-align:center;font-size:13px;color:var(--muted);min-height:18px}
 </style>
-<div class="hint" id="hint">Roll the dice once to start. After that, Roll dice gives the next combo.</div>
+<div class="hint" id="hint"></div>
 <div id="judge" style="display:none;grid-template-columns:1fr 1fr;gap:8px">
 <button class="miss" id="missed">MISSED</button><button class="go" id="made">MADE IT</button>
 </div>
@@ -874,18 +897,21 @@ function stepDice(now){
 const MIC = '<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><line x1="12" y1="18" x2="12" y2="21"/></svg>';
 const CAM = '<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
 const X = '<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>';
+let openP = -1;
 function renderSetup(){
-  $('plist').innerHTML = players.map((p,i)=>`<div class="prow glass">
-<div class="nrow"><button class="ava${p.photo?' has':''}" data-i="${i}" aria-label="${p.photo?'Retake':'Take'} photo for player ${i+1}, then say the name" style="${p.photo?`background-image:url(${p.photo})`:''}">${p.photo?'':CAM}</button><label for="name${i}" style="position:absolute;width:1px;height:1px;overflow:hidden">Player ${i+1} name</label>
-<input id="name${i}" data-i="${i}" value="${p.name.replace(/"/g,'&quot;')}" placeholder="Say or type a name" autocomplete="off">
-<button class="icon mic" data-i="${i}" aria-label="Speak player ${i+1} name">${MIC}</button>
-${players.length > 1 ? `<button class="icon ghost del" data-i="${i}" aria-label="Remove player ${i+1}">${X}</button>` : ''}</div>
-<div class="kgs" role="group" aria-label="Band for player ${i+1}">${KGS.map(k=>`<button data-i="${i}" data-kg="${k}" aria-pressed="${p.kg===k}">${k ? k+' kg' : 'none'}</button>`).join('')}</div>
-<div class="lvls" role="group" aria-label="Difficulty for player ${i+1}">${Object.keys(LEVELS).map(l=>`<button data-i="${i}" data-lvl="${l}" aria-pressed="${p.lvl===l}">${l.toLowerCase()}</button>`).join('')}</div></div>`).join('');
+  $('plist').innerHTML = players.map((p,i)=>`<div class="wc glass${openP===i?' open':''}">
+<div class="top"><button class="ava${p.photo?' has':''}" data-i="${i}" aria-label="Photo and name for player ${i+1}" style="${p.photo?`background-image:url(${p.photo})`:''}">${p.photo?'':CAM}</button>
+<div class="who"><label for="name${i}" style="position:absolute;width:1px;height:1px;overflow:hidden">Player ${i+1} name</label><input id="name${i}" data-i="${i}" value="${p.name.replace(/"/g,'&quot;')}" placeholder="Warrior ${i+1}" autocomplete="off">
+<button class="chip" data-i="${i}" aria-expanded="${openP===i}">${p.kg ? p.kg+' KG' : 'NO BAND'} · ${p.lvl} <i>▾</i></button></div>
+<button class="icon mic" data-i="${i}" aria-label="Speak player ${i+1} name">${MIC}</button></div>
+<div class="edit"><div class="seg kgs" role="group" aria-label="Band">${KGS.map(k=>`<button data-i="${i}" data-kg="${k}" aria-pressed="${p.kg===k}">${k ? k+' kg' : 'none'}</button>`).join('')}</div>
+<div class="seg lv lvls" role="group" aria-label="Difficulty">${Object.keys(LEVELS).map(l=>`<button data-i="${i}" data-lvl="${l}" aria-pressed="${p.lvl===l}">${l.toLowerCase()}</button>`).join('')}</div>
+${players.length > 1 ? `<button class="rm del" data-i="${i}">Remove ${p.name||'player'}</button>` : ''}</div></div>`).join('');
+  document.querySelectorAll('.chip').forEach(el => el.addEventListener('click', () => { const i=+el.dataset.i; openP = openP===i ? -1 : i; sfx.tick(); renderSetup(); }));
   document.querySelectorAll('#plist input').forEach(el => el.addEventListener('input', () => { players[+el.dataset.i].name = el.value; saveState(); }));
   document.querySelectorAll('.kgs button').forEach(el => el.addEventListener('click', () => { players[+el.dataset.i].kg = +el.dataset.kg; sfx.tick(); renderSetup(); }));
   document.querySelectorAll('.lvls button').forEach(el => el.addEventListener('click', () => { players[+el.dataset.i].lvl = el.dataset.lvl; sfx.tick(); renderSetup(); }));
-  document.querySelectorAll('.del').forEach(el => el.addEventListener('click', () => { players.splice(+el.dataset.i,1); renderSetup(); }));
+  document.querySelectorAll('.del').forEach(el => el.addEventListener('click', () => { players.splice(+el.dataset.i,1); openP=-1; renderSetup(); }));
   document.querySelectorAll('.mic').forEach(el => el.addEventListener('click', () => listen(+el.dataset.i, el)));
   document.querySelectorAll('.ava').forEach(el => el.addEventListener('click', () => openCam(+el.dataset.i)));
   saveState();
@@ -894,8 +920,8 @@ ${players.length > 1 ? `<button class="icon ghost del" data-i="${i}" aria-label=
   $('addPlayer').textContent = players.length === 1 ? '+ Add a rival' : '+ Add player';
   $('battleTxt').textContent = players.length === 1 ? 'optional: call made or missed after each combo' : 'optional: the other player calls made or missed';
 }
-$('addPlayer').addEventListener('click', () => { if (players.length < 4){ players.push({name:'', kg:20, lvl:'MEDIUM'}); renderSetup(); } });
-$('judgeSw').addEventListener('click', () => { judging = !judging; sfx.tick(); saveState(); $('judgeSw').setAttribute('aria-checked', judging); });
+$('addPlayer').addEventListener('click', () => { if (players.length < 4){ players.push({name:'', kg:20, lvl:'MEDIUM'}); openP = players.length-1; renderSetup(); } });
+$('judgeSw').addEventListener('click', () => { judging = !judging; sfx.tick(); saveState(); $('judgeSw').setAttribute('aria-checked', judging); $('hint').textContent = judging ? (players.length === 1 ? 'Battle on: call made or missed after each combo' : 'Battle on: the other player calls made or missed') : 'Battle off'; });
 $('soundSw').setAttribute('aria-checked', soundOn);
 $('soundSw').addEventListener('click', () => { soundOn = !soundOn; $('soundSw').setAttribute('aria-checked', soundOn); if (!soundOn) musicStop(.4); try { localStorage.setItem('pw_sound', soundOn ? 'on' : 'off'); } catch(e){} if (soundOn) sfx.start(); });
 $('rMinus').addEventListener('click', () => { sfx.tick(); TOTAL = Math.max(3, TOTAL-1); $('rounds').textContent = TOTAL; saveState(); });
@@ -906,10 +932,22 @@ function listen(i, btn){
   const fallback = () => { btn.classList.remove('live'); input.focus(); $('hint').textContent = 'Voice input is not available here. Use the mic on your keyboard.'; };
   if (!SR) return fallback();
   try{
-    const r = new SR(); r.lang = navigator.language || 'en-US'; r.interimResults = false; r.maxAlternatives = 1;
-    r.onresult = e => { const t = e.results[0][0].transcript.trim().replace(/[.!?]$/,''); input.value = t; players[i].name = t; saveState(); };
-    r.onerror = fallback; r.onend = () => btn.classList.remove('live');
-    btn.classList.add('live'); $('hint').textContent = 'Listening…'; sfx.mic(); r.start();
+    const r = new SR(); r.lang = navigator.language || 'en-US'; r.interimResults = true; r.continuous = false; r.maxAlternatives = 1;
+    let heard = '', done = false;
+    // tik ergens op het scherm om de naam vast te zetten
+    const tapStop = e => { e.preventDefault(); e.stopPropagation(); finish(); try { r.stop(); } catch(_){} };
+    const finish = () => {
+      if (done) return; done = true;
+      document.removeEventListener('pointerdown', tapStop, true);
+      btn.classList.remove('live');
+      if (heard){ players[i].name = heard; input.value = heard; saveState(); sfx.tick(); $('hint').textContent = heard + ' is ready'; }
+      else $('hint').textContent = '';
+    };
+    r.onresult = e => { let t = ''; for (const res of e.results) t += res[0].transcript; heard = t.trim().replace(/[.!?]$/,''); input.value = heard; };
+    r.onerror = ev => { if (heard) finish(); else { done = true; document.removeEventListener('pointerdown', tapStop, true); fallback(); } };
+    r.onend = finish;
+    btn.classList.add('live'); $('hint').textContent = 'Say the name, then tap anywhere'; sfx.mic(); r.start();
+    setTimeout(() => { if (!done) document.addEventListener('pointerdown', tapStop, true); }, 350);
   }catch(e){ fallback(); }
 }
 // eigen camerabeeld: indrukken = foto, loslaten = naam inspreken
