@@ -212,7 +212,7 @@ text-shadow:0 0 10px rgba(255,120,90,.55),0 0 26px rgba(232,67,47,.6),0 0 60px r
 </div>
 </div>
 
-<button id="title" aria-label="Planche Warriors. Tap to begin" style="position:fixed;inset:0;z-index:5;border:none;margin:0;padding:0 20px calc(env(safe-area-inset-bottom) + 12vh);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:14px;color:var(--text);font-family:inherit;background:linear-gradient(180deg,rgba(5,7,10,0) 35%,rgba(5,7,10,.78) 72%,rgba(5,7,10,.92))">
+<button id="title" aria-label="Planche Warriors. Tap to begin" style="position:fixed;inset:0;z-index:5;border:none;margin:0;padding:0 20px calc(env(safe-area-inset-bottom) + 12vh);display:none;flex-direction:column;align-items:center;justify-content:flex-end;gap:14px;color:var(--text);font-family:inherit;background:linear-gradient(180deg,rgba(5,7,10,0) 35%,rgba(5,7,10,.78) 72%,rgba(5,7,10,.92))">
 <style>
 .tl{font-weight:800;font-size:clamp(44px,15vw,64px);line-height:.95;letter-spacing:1px;text-transform:uppercase;text-align:center;color:#FFF4EC;
 text-shadow:0 0 12px rgba(255,120,90,.6),0 0 34px rgba(232,67,47,.7),0 0 80px rgba(232,67,47,.4);animation:ngGlow 2.6s ease-in-out infinite}
@@ -231,6 +231,42 @@ text-shadow:0 0 12px rgba(255,120,90,.6),0 0 34px rgba(232,67,47,.7),0 0 80px rg
 <span class="rise" style="animation-delay:2.8s;font-size:12px;font-weight:600;letter-spacing:4px;color:var(--muted)">ROLL · HOLD · BATTLE</span>
 <span class="rise" style="animation-delay:3.4s"><span class="tap" style="display:block">TAP TO BEGIN</span></span>
 </button>
+
+<div id="blade" style="position:fixed;inset:0;z-index:20">
+<style>
+#blade .half{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,#141922,#05070A 70%)}
+#blade .h1{clip-path:polygon(0 0,100% 0,100% 18%,0 82%)}
+#blade .h2{clip-path:polygon(0 82%,100% 18%,100% 100%,0 100%)}
+#sword{position:absolute;left:50%;top:46%;width:min(112vw,560px);transform:translate(-50%,-50%) rotate(-32deg);border:none;background:none;padding:24px;cursor:pointer;filter:drop-shadow(0 0 10px rgba(232,67,47,.45));animation:swordIdle 3s ease-in-out infinite}
+@keyframes swordIdle{50%{filter:drop-shadow(0 0 22px rgba(232,67,47,.8))}}
+#sword svg{width:100%;height:auto;display:block}
+.bladeHint{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 14vh);text-align:center;font-size:13px;font-weight:700;letter-spacing:6px;color:#A7AFB9;animation:tapBlink 1.8s ease-in-out infinite}
+.shine{animation:bladeShine 2.8s ease-in-out infinite}
+@keyframes bladeShine{0%,60%{transform:translateX(-120px)}100%{transform:translateX(560px)}}
+</style>
+<div class="half h1"></div><div class="half h2"></div>
+<button id="sword" aria-label="Draw the sword to enter Planche Warriors">
+<svg viewBox="0 0 520 90" aria-hidden="true">
+<defs>
+<linearGradient id="steel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F4F6F8"/><stop offset=".45" stop-color="#C9CFD6"/><stop offset=".55" stop-color="#8E979F"/><stop offset="1" stop-color="#D9DEE3"/></linearGradient>
+<linearGradient id="shineG" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<clipPath id="bladeClip"><path d="M150 38 Q330 30 505 14 Q512 16 506 22 Q330 50 150 52 Z"/></clipPath>
+<pattern id="ito" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="#111"/><path d="M0 7 L7 0 L14 7 L7 14 Z" fill="#7E1A14"/></pattern>
+</defs>
+<path d="M150 38 Q330 30 505 14 Q512 16 506 22 Q330 50 150 52 Z" fill="url(#steel)"/>
+<path d="M160 46 Q330 40 500 20" stroke="#fff" stroke-opacity=".55" stroke-width="1.5" fill="none"/>
+<g clip-path="url(#bladeClip)"><rect class="shine" x="0" y="0" width="80" height="90" fill="url(#shineG)"/></g>
+<rect x="136" y="33" width="16" height="24" rx="2" fill="#B98A3C"/>
+<ellipse cx="128" cy="45" rx="9" ry="30" fill="#1B1D21" stroke="#B98A3C" stroke-width="3"/>
+<rect x="20" y="35" width="104" height="20" rx="6" fill="url(#ito)"/>
+<rect x="10" y="34" width="14" height="22" rx="4" fill="#B98A3C"/>
+</svg>
+</button>
+<svg id="cut" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none">
+<line x1="104" y1="15.6" x2="-4" y2="84.4" stroke="#fff" stroke-width=".9" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" style="filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 6px #E8432F)"/>
+</svg>
+<div class="bladeHint">TAP THE BLADE</div>
+</div>
 
 <div id="flash" aria-hidden="true" style="position:fixed;inset:0;pointer-events:none;opacity:0"></div>
 
@@ -538,6 +574,8 @@ const sfx = {
   missed(){ [E4,E4-1,D4].forEach((n,k)=>tone(NOTE(n), k*.14, .14, {wave:'sq', vol:.18})); tone(NOTE(D4-12), .42, .35, {wave:'tri', to:NOTE(D4-14), vol:.4}); },
   win(){ [[G4,.0],[C5,.1],[E5,.2],[G5,.3],[E5,.45],[G5,.55]].forEach(([n,t])=>tone(NOTE(n), t, .1, {vol:.32})); tone(NOTE(C6), .7, .6, {vol:.32, vib:true}); tone(NOTE(E5), .7, .6, {wave:'tri', vol:.35}); tone(NOTE(C5-12), .7, .6, {wave:'tri', vol:.35}); },
   start(){ [C5,G5,C6,E6].forEach((n,k)=>tone(NOTE(n), k*.06, .08, {vol:.28})); },
+  slash(){ noise(0, .32, {freq:7000, sweep:1400, vol:.55}); tone(2600, .03, .9, {wave:'tri', to:2350, vol:.16}); tone(3900, .03, .6, {wave:'tri', vol:.07}); noise(.0, .08, {type:'lowpass', freq:500, vol:.4}); },
+  boom(){ tone(70, 0, 1.3, {wave:'tri', to:38, vol:1}); tone(112, 0, .7, {wave:'tri', to:64, vol:.4}); noise(0, .1, {type:'bandpass', freq:300, vol:.7}); },
   gong(){ tone(72, 0, 1.6, {wave:'tri', to:36, vol:.95}); tone(108, 0, 1.1, {wave:'tri', to:60, vol:.4}); noise(0, .14, {type:'lowpass', freq:480, vol:.7}); tone(NOTE(G6), .02, 1.4, {wave:'tri', vol:.12}); [C5,G5,C6].forEach((n,k)=>tone(NOTE(n), .25 + k*.07, .1, {vol:.22})); },
   snap(){ noise(0, .05, {freq:3000, vol:.45}); tone(2000, 0, .02, {wave:'sq', vol:.15}); },
   mic(){ tone(NOTE(A5), 0, .06, {vol:.25}); tone(NOTE(E6), .07, .08, {vol:.25}); },
@@ -941,10 +979,33 @@ $('cam').addEventListener('change', () => {
 });
 renderSetup();
 
+/* ---------- Zwaard: één tik snijdt het scherm open en start de opening ---------- */
+$('sword').addEventListener('click', () => {
+  const bl = $('blade'); if (bl.dataset.cut) return; bl.dataset.cut = '1';
+  audio(); sfx.slash();
+  const sw = $('sword'), line = $('cut').querySelector('line');
+  sw.style.animation = 'none';
+  sw.animate([{transform:'translate(-50%,-50%) rotate(-32deg)'},{transform:'translate(-40%,-60%) rotate(-62deg)',offset:.35},{transform:'translate(-75%,-15%) rotate(28deg)',opacity:0}], {duration:reduce?1:340, easing:'cubic-bezier(.6,0,.2,1)', fill:'forwards'});
+  document.querySelector('.bladeHint').style.display = 'none';
+  line.animate([{strokeDashoffset:1},{strokeDashoffset:0}], {duration:reduce?1:170, delay:reduce?0:110, easing:'ease-in', fill:'forwards'});
+  setTimeout(() => {
+    sfx.boom(); flash(true);
+    introT0 = clock.elapsedTime;
+    musicStart();
+    const h1 = bl.querySelector('.h1'), h2 = bl.querySelector('.h2');
+    h1.animate([{transform:'none'},{transform:'translate(-26vw,-36vh) rotate(-6deg)'}], {duration:reduce?1:1100, easing:'cubic-bezier(.5,0,.2,1)', fill:'forwards'});
+    h2.animate([{transform:'none'},{transform:'translate(26vw,36vh) rotate(-6deg)'}], {duration:reduce?1:1100, easing:'cubic-bezier(.5,0,.2,1)', fill:'forwards'});
+    $('cut').animate([{opacity:1},{opacity:0}], {duration:reduce?1:500, fill:'forwards'});
+    setTimeout(() => { bl.style.display = 'none'; }, reduce ? 0 : 1150);
+    // titel na de onthulling; taikoslag op elk woord
+    setTimeout(() => {
+      $('title').style.display = 'flex';
+      if (!reduce){ setTimeout(() => sfx.boom(), 1950); setTimeout(() => sfx.boom(), 2450); }
+    }, reduce ? 0 : 500);
+  }, reduce ? 0 : 300);
+});
+
 /* ---------- Openingsscherm ---------- */
-// muziek meteen bij het openen klaarzetten: waar de browser het toelaat speelt hij direct,
-// anders begint hij bij de allereerste aanraking van het scherm
-try { musicStart(); } catch(e){}
 $('title').addEventListener('click', () => {
   const t = $('title'); if (t.dataset.gone) return; t.dataset.gone = '1';
   sfx.gong(); musicStart(); camKick = -3; flash(false);
@@ -1157,7 +1218,7 @@ addEventListener('resize', resize); resize();
 
 const clock = new THREE.Clock();
 let fpsT = 0, frames = 0, ratio = renderer.getPixelRatio();
-const MOON_Y = 4.2; let camKick = 0;
+const MOON_Y = 4.2; let camKick = 0, introT0 = null;
 const ease3 = x => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
 let skip = false;
 function loop(now){
@@ -1168,9 +1229,10 @@ function loop(now){
   const dt = Math.min(clock.getDelta(), .08), t = clock.elapsedTime;
   // zachte camerabeweging en parallax
   const drift = reduce ? 0 : 1;
-  camera.position.set(camBase.x + (Math.sin(t*.15)*.35 + pointer.x*.8)*drift, camBase.y + (pointer.y*-.4)*drift, camBase.z + (reduce ? 0 : (1 - ease3(t/4))*9) + camKick);
+  const it = introT0 === null ? 0 : t - introT0;
+  camera.position.set(camBase.x + (Math.sin(t*.15)*.35 + pointer.x*.8)*drift, camBase.y + (pointer.y*-.4)*drift, camBase.z + (reduce ? 0 : (1 - ease3(it/4))*9) + camKick);
   camKick += (0 - camKick) * Math.min(1, dt*2.5);
-  moon.position.y = glow.position.y = reduce ? MOON_Y : -3.5 + (MOON_Y + 3.5) * ease3((t - .3)/3.6);
+  moon.position.y = glow.position.y = reduce ? MOON_Y : -3.5 + (MOON_Y + 3.5) * ease3((it - .3)/3.6);
   camera.lookAt(lookAt);
   lantern.intensity = 13 + Math.sin(t*7)*.8 + Math.sin(t*13)*.5;
   // bladeren alleen op het startscherm; ze vervagen zodra het spel begint
