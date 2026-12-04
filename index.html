@@ -942,6 +942,9 @@ $('cam').addEventListener('change', () => {
 renderSetup();
 
 /* ---------- Openingsscherm ---------- */
+// muziek meteen bij het openen klaarzetten: waar de browser het toelaat speelt hij direct,
+// anders begint hij bij de allereerste aanraking van het scherm
+try { musicStart(); } catch(e){}
 $('title').addEventListener('click', () => {
   const t = $('title'); if (t.dataset.gone) return; t.dataset.gone = '1';
   sfx.gong(); musicStart(); camKick = -3; flash(false);
