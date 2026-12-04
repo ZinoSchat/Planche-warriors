@@ -131,6 +131,10 @@ button{font-family:inherit;cursor:pointer}
 .seg button[aria-pressed="true"]{background:var(--red);color:#0A0D12}
 .seg.lv button{text-transform:uppercase;letter-spacing:2px;font-size:11px}
 .seg.lv button[aria-pressed="true"]{background:rgba(243,238,230,.92)}
+.xdel{height:40px;min-width:36px;flex-shrink:0;border:none;border-radius:10px;background:transparent;color:var(--muted);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;opacity:.7}
+.chip{white-space:nowrap}
+.top:has(.sure) .mic{display:none}
+.xdel.sure{background:var(--red);color:#0A0D12;padding:0 10px;opacity:1}
 .rm{align-self:center;border:none;background:none;color:var(--muted);font-size:13px;text-decoration:underline;text-underline-offset:3px;padding:4px}
 .opts{display:flex;gap:8px}
 .opt{flex:1;height:48px;border-radius:12px;border:1px solid var(--line);background:rgba(10,13,18,.55);color:var(--muted);font-size:13px;font-weight:700;letter-spacing:1px;display:flex;align-items:center;justify-content:center;gap:6px}
@@ -903,15 +907,17 @@ function renderSetup(){
 <div class="top"><button class="ava${p.photo?' has':''}" data-i="${i}" aria-label="Photo and name for player ${i+1}" style="${p.photo?`background-image:url(${p.photo})`:''}">${p.photo?'':CAM}</button>
 <div class="who"><label for="name${i}" style="position:absolute;width:1px;height:1px;overflow:hidden">Player ${i+1} name</label><input id="name${i}" data-i="${i}" value="${p.name.replace(/"/g,'&quot;')}" placeholder="Warrior ${i+1}" autocomplete="off">
 <button class="chip" data-i="${i}" aria-expanded="${openP===i}">${p.kg ? p.kg+' KG' : 'NO BAND'} · ${p.lvl} <i>▾</i></button></div>
-<button class="icon mic" data-i="${i}" aria-label="Speak player ${i+1} name">${MIC}</button></div>
+<button class="icon mic" data-i="${i}" aria-label="Speak player ${i+1} name">${MIC}</button>
+${players.length > 1 ? `<button class="xdel del" data-i="${i}" aria-label="Remove player ${i+1}">${X}</button>` : ''}</div>
 <div class="edit"><div class="seg kgs" role="group" aria-label="Band">${KGS.map(k=>`<button data-i="${i}" data-kg="${k}" aria-pressed="${p.kg===k}">${k ? k+' kg' : 'none'}</button>`).join('')}</div>
-<div class="seg lv lvls" role="group" aria-label="Difficulty">${Object.keys(LEVELS).map(l=>`<button data-i="${i}" data-lvl="${l}" aria-pressed="${p.lvl===l}">${l.toLowerCase()}</button>`).join('')}</div>
-${players.length > 1 ? `<button class="rm del" data-i="${i}">Remove ${p.name||'player'}</button>` : ''}</div></div>`).join('');
+<div class="seg lv lvls" role="group" aria-label="Difficulty">${Object.keys(LEVELS).map(l=>`<button data-i="${i}" data-lvl="${l}" aria-pressed="${p.lvl===l}">${l.toLowerCase()}</button>`).join('')}</div></div></div>`).join('');
   document.querySelectorAll('.chip').forEach(el => el.addEventListener('click', () => { const i=+el.dataset.i; openP = openP===i ? -1 : i; sfx.tick(); renderSetup(); }));
   document.querySelectorAll('#plist input').forEach(el => el.addEventListener('input', () => { players[+el.dataset.i].name = el.value; saveState(); }));
   document.querySelectorAll('.kgs button').forEach(el => el.addEventListener('click', () => { players[+el.dataset.i].kg = +el.dataset.kg; sfx.tick(); renderSetup(); }));
   document.querySelectorAll('.lvls button').forEach(el => el.addEventListener('click', () => { players[+el.dataset.i].lvl = el.dataset.lvl; sfx.tick(); renderSetup(); }));
-  document.querySelectorAll('.del').forEach(el => el.addEventListener('click', () => { players.splice(+el.dataset.i,1); openP=-1; renderSetup(); }));
+  document.querySelectorAll('.del').forEach(el => el.addEventListener('click', () => {
+    if (!el.classList.contains('sure')){ el.classList.add('sure'); el.textContent = 'Remove?'; sfx.tick(); setTimeout(() => { if (el.isConnected){ el.classList.remove('sure'); el.innerHTML = X; } }, 3000); return; }
+    players.splice(+el.dataset.i,1); openP=-1; renderSetup(); }));
   document.querySelectorAll('.mic').forEach(el => el.addEventListener('click', () => listen(+el.dataset.i, el)));
   document.querySelectorAll('.ava').forEach(el => el.addEventListener('click', () => openCam(+el.dataset.i)));
   saveState();
