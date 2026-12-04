@@ -912,7 +912,7 @@ ${players.length > 1 || p.name || p.photo ? `<button class="xdel del" data-i="${
 <div class="edit"><div class="seg kgs" role="group" aria-label="Band">${KGS.map(k=>`<button data-i="${i}" data-kg="${k}" aria-pressed="${p.kg===k}">${k ? k+' kg' : 'none'}</button>`).join('')}</div>
 <div class="seg lv lvls" role="group" aria-label="Difficulty">${Object.keys(LEVELS).map(l=>`<button data-i="${i}" data-lvl="${l}" aria-pressed="${p.lvl===l}">${l.toLowerCase()}</button>`).join('')}</div></div></div>`).join('');
   document.querySelectorAll('.chip').forEach(el => el.addEventListener('click', () => { const i=+el.dataset.i; openP = openP===i ? -1 : i; sfx.tick(); renderSetup(); }));
-  document.querySelectorAll('#plist input').forEach(el => { el.addEventListener('input', () => { players[+el.dataset.i].name = el.value; saveState(); }); el.addEventListener('change', () => { if (players.length === 1) renderSetup(); }); });
+  document.querySelectorAll('#plist input').forEach(el => { el.addEventListener('input', () => { players[+el.dataset.i].name = el.value; saveState(); }); el.addEventListener('change', () => { if (players.length === 1) setTimeout(() => { if (el.isConnected && document.activeElement !== el) renderSetup(); }, 0); }); });
   document.querySelectorAll('.kgs button').forEach(el => el.addEventListener('click', () => { players[+el.dataset.i].kg = +el.dataset.kg; sfx.tick(); renderSetup(); }));
   document.querySelectorAll('.lvls button').forEach(el => el.addEventListener('click', () => { players[+el.dataset.i].lvl = el.dataset.lvl; sfx.tick(); renderSetup(); }));
   document.querySelectorAll('.del').forEach(el => el.addEventListener('click', () => {
