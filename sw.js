@@ -1,6 +1,6 @@
 // Planche Warriors: alles staat in de cache, zodat de app zonder internet werkt.
 // Bij een nieuwe versie: het versienummer ophogen.
-const CACHE = 'planche-warriors-v2';
+const CACHE = 'planche-warriors-v3';
 const FILES = [
   './', './index.html', './manifest.webmanifest',
   './vendor/three.module.js',

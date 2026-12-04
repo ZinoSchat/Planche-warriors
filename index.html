@@ -244,11 +244,8 @@ text-shadow:0 0 10px rgba(255,120,90,.55),0 0 26px rgba(232,67,47,.6),0 0 60px r
 </div>
 </div>
 
-<script type="importmap">
-{"imports":{"three":"./vendor/three.module.js"}}
-</script>
 <script type="module">
-import * as THREE from 'three';
+import * as THREE from './vendor/three.module.js';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
